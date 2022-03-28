@@ -1,0 +1,25 @@
+%define {
+    %persistent object Launcher {
+
+        %persistent object Application[] {
+            on action destroy call cleanup_proc_ctrl;
+
+            %persistent ssv_string Command;
+            string Status = "Idle" {
+                on action validate call check_enum
+                    ["Idle", "Running", "Stopped"];
+            }
+            %read-only uint32 PID = 0;
+            %read-only int32 ExitCode = 0;
+
+            bool start();
+            bool stop();
+        }
+    }
+}
+
+/*
+%populate {
+    on event "app:start" call launcher_start;
+}
+*/
