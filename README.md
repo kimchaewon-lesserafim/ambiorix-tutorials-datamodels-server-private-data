@@ -97,7 +97,7 @@ Now that we know how to create, start, stop and monitor a child process, it is t
 ```
 
 The above definition can be found in the file `launcher_definition.odl`. The `Launcher` object contains a multi-instance object `Application` where a space separated string is defined that will contain the command that must be executed. This command can be anything and will have the same format as you use in the shell.
-
+tutorials
 Example:
 
 ```bash
@@ -120,6 +120,25 @@ drwxr-xr-x  3 sah4009 normal_users 4096 Oct  3 19:13 tools
 
 Using the data model definition it is possible to create an instance of the `Application` object and set the command to `ls -la`.
 
+Adding an instance can be done with the ubus tool:
+
+```bash
+ubus call Launcher.Application _add '{"parameters":{"Command":"ls -la"}}'
+{
+        "object": "Launcher.Application.1.",
+        "index": 1,
+        "name": "1",
+        "parameters": {
+
+        },
+        "path": "Launcher.Application.1."
+}
+
+```
+
+Using the `_get` RPC method you can verify that the instance is created: 
+
+
 ```
 root@3263f0f79744:/# ubus call Launcher.Application.1 _get
 {
@@ -132,18 +151,118 @@ root@3263f0f79744:/# ubus call Launcher.Application.1 _get
 }
 ```
 
-Or with the tool ubus-cli:
+Now it is time to put all things toghether, jump to [lab 1](#lab-1-implement-start-and-stop-data-model-rpc-methods). 
 
-```sah4009 - ubus: - [ubus-cli] (0)
- > Launcher.Application.1.?
-Launcher.Application.1.
-Launcher.Application.1.Command="ls -la"
-Launcher.Application.1.ExitCode=0
-Launcher.Application.1.PID=0
-Launcher.Application.1.Status="Idle"
+## Practical Labs
+
+By now you should known the drill. All practical labs are done in the `Ambiorix Debug & Development` container and in terminals opened in that container. If you didn't already clone the repository of this tutorial, it is now time to do so.
+
+#### Lab 1 - Implement start and stop data model RPC methods
+
+Calling the RPC method `Launcher.Application.1.start()` should launch the command. To launch the command a `amxp_proc_ctrl_t` structure must be allocated. This allocated structure can the be attached to the instance object. Each object in the data model has a member called `priv`, which is a void pointer and can contain any arbitrarry pointer. The Ambiorix libraries will only pass the private data to callback functions, but will not use that pointer for other purposes.
+
+Calling the RPC method `Launcher.Application.1.stop()` should stop the started child process.
+
+In the file `src/dm_launcher_methods.c` you will find a template implementation of both RPC methods.
+
+The start RPC method:
+
+```C
+amxd_status_t _start(amxd_object_t* object,
+                     UNUSED amxd_function_t* func,
+                     UNUSED amxc_var_t* args,
+                     UNUSED amxc_var_t* ret) {
+    int retval = 0;
+
+    // TODO: fetch the attached amxp_proc_ctrl_t pointer
+
+    char* status = amxd_object_get_value(cstring_t, object, "Status", NULL);
+    amxd_param_t* cmd = amxd_object_get_param_def(object, "Command");
+    amxc_var_t settings;
+    amxc_var_init(&settings);
+
+    // TODO: check if a amxp_proc_ctrl_t was already attached, if not allocate one
+    //       and attach it to the object
+
+    if((status == NULL) || (strcmp(status, "Running") != 0)) {
+        // TODO: convert the command to a list
+        //       launch the command (child process)
+
+        if(retval == 0) {
+            retval = launcher_update_status(object, "Running");
+        } else {
+            launcher_update_status(object, "Error");
+        }
+    }
+
+    free(status);
+
+    return (retval == 0)?amxd_status_ok:amxd_status_unknown_error;
+}
 ```
 
-Calling the RPC method `Launcher.Application.1.start()` should launch the command. To launch the command a `amxp_proc_ctrl_t` structure must be allocated. This allocated structure can the be attached to the instance object. Each object in the data model has a member called `priv`, which is a void pointer and can contain any arbitrarry pointer. The 
+To be able to launch the child process using the `amxp_proc_ctrl_t` API you will need a method that builds an array that contains the command. You can use this method:
+
+```C
+static int launcher_build_cmd(amxc_array_t* cmd, amxc_var_t* settings) {
+    amxc_var_for_each(p, settings) {
+        amxc_array_append_data(cmd, strdup(GET_CHAR(p, NULL)));
+        amxc_var_delete(&p);
+    }
+
+    return 0;
+}
+```
+
+The stop RPC method:
+
+```C
+amxd_status_t _stop(amxd_object_t* object,
+                     UNUSED amxd_function_t* func,
+                     UNUSED amxc_var_t* args,
+                     UNUSED amxc_var_t* ret) {
+    int retval = 0;
+    // TODO: fetch the attached amxp_proc_ctrl_t pointer
+    char* status = amxd_object_get_value(cstring_t, object, "Status", NULL);
+
+    // TODO: check if amxp_proc_Ctrl_t pointer was attached, if not leave
+
+    if((status != NULL) || (strcmp(status, "Running") == 0)) {
+        // TODO: stop the child process
+    }
+
+    return (retval == 0)?amxd_status_ok:amxd_status_unknown_error;
+}
+```
+
+When both methods are implemented, you should be able to start and stop the child processes. Note that the function `launcher_update_status` will update the instance object using the allocated `amxp_proc_ctrl_t` which is attached to the object. It will update the parameter `PID` (process ID) and when the process stops it will also set the `ExitCode` parameter.
+
+When the child processes stops by itselfs for any reason, the system signal SIGCHLD will be triggered. The ambiorix library libamxp will catch this signal and adds it to the eventloop, so it can be handled. The handling of the signal is implemented in the file `src/launcher_main.c`
+
+```C
+static void launcher_proc_stopped(UNUSED const char* const event_name,
+                                  const amxc_var_t* const event_data,
+                                  UNUSED void* const priv) {
+    uint32_t pid = amxc_var_dyncast(uint32_t, event_data);
+    amxd_dm_t* dm = launcher_get_dm();
+    amxd_object_t* object = NULL;
+
+    object = amxd_dm_findf(dm, "Launcher.Application.[ PID == %d ].", pid);
+    if(object != NULL) {
+        launcher_update_status(object, "Stopped");
+    }
+}
+
+static int launcher_init(amxd_dm_t* dm, amxo_parser_t* parser) {
+    launcher.dm = dm;
+    launcher.parser = parser;
+
+    amxp_sigmngr_add_signal(NULL, "proc:stopped");
+    amxp_slot_connect(NULL, "proc:stopped", NULL, launcher_proc_stopped, NULL);
+
+    return 0;
+}
+```
 
 ## References
 
