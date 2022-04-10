@@ -176,6 +176,8 @@ You can take a look at the example [ssh-server](https://gitlab.com/prpl-foundati
 
 By now you should known the drill. All practical labs are done in the `Ambiorix Debug & Development` container and in terminals opened in that container. If you didn't already clone the repository of this tutorial, it is now time to do so.
 
+To build this tutorial, use `make` in the root directory of the git repository, to install it use `sudo -E make install`, use `launcher` to start it.
+
 #### Lab 1 - Implement start and stop data model RPC methods
 
 Calling the RPC method `Launcher.Application.1.start()` should launch the command. To launch the command a `amxp_proc_ctrl_t` structure must be allocated. This allocated structure can the be attached to the instance object. Each object in the data model has a member called `priv`, which is a void pointer and can contain any arbitrarry pointer. The Ambiorix libraries will only pass the private data to callback functions, but will not use that pointer for other purposes.
