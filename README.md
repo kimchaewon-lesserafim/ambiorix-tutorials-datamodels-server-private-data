@@ -153,6 +153,22 @@ root@3263f0f79744:/# ubus call Launcher.Application.1 _get
 
 Now it is time to put all things toghether, jump to [lab 1](#lab-1-implement-start-and-stop-data-model-rpc-methods). 
 
+### Freeing the memory
+
+The `amxp_proc_ctrl_t` that is allocated when the child process is started must be freed at some point in time, otherwise you will end up with memory leaks.
+
+It is possible to free the allocated structure when the child process is stopped using the data model RPC method `stop`, but this will not cover all cases. 
+
+A better place to free the allocated structure is when the instance object is removed. In the odl file a callback function can be added to the multi-instance object that will be called when the multi-instance object is deleted. This callback function will be inherited by the instance objects. 
+
+To add the callback function in the odl a `destroy` action must be added:
+
+```odl
+    on action destroy call cleanup_proc_ctrl;
+```
+
+Switch to [lab 2](#Lab-2-add-destroy-action) to add the destroy action.
+
 ## Practical Labs
 
 By now you should known the drill. All practical labs are done in the `Ambiorix Debug & Development` container and in terminals opened in that container. If you didn't already clone the repository of this tutorial, it is now time to do so.
@@ -263,6 +279,42 @@ static int launcher_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     return 0;
 }
 ```
+
+#### Lab 2 - Add destroy action
+
+In the odl definition file `odl/launcher_definition.odl` add the destroy action to the multi-instance object `Application`
+
+In the file `src/dm_launcher_action.c` this action callback can be implemented. 
+
+```C
+amxd_status_t _cleanup_proc_ctrl(amxd_object_t* object,
+                              UNUSED amxd_param_t* param,
+                              amxd_action_t reason,
+                              UNUSED const amxc_var_t* const args,
+                              amxc_var_t* const retval,
+                              UNUSED void* priv) {
+    amxd_status_t status = amxd_status_ok;
+    amxp_proc_ctrl_t* proc_ctrl = NULL;
+
+    if(reason != action_object_destroy) {
+        status = amxd_status_function_not_implemented;
+        goto leave;
+    }
+
+    // fetch the amxp_proc_ctrl_t pointer
+    proc_ctrl = (amxp_proc_ctrl_t*) object->priv;
+
+    if (proc_ctrl != NULL) {
+        // TODO: free the allocated structure
+    }
+    
+    amxc_var_clean(retval);
+
+leave:
+    return status;
+}
+```
+
 
 ## References
 
