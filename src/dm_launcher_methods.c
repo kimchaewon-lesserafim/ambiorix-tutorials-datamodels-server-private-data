@@ -65,48 +65,27 @@
 #include "launcher.h"
 #include "dm_launcher.h"
 
-static int launcher_build_cmd(amxc_array_t* cmd, amxc_var_t* settings) {
-    amxc_var_for_each(p, settings) {
-        amxc_array_append_data(cmd, strdup(GET_CHAR(p, NULL)));
-        amxc_var_delete(&p);
-    }
-
-    return 0;
-}
-
- static void launcher_read_stdout(int fd, void* priv) {
-    char buffer[1024] = "";
-    amxd_object_t* object = (amxd_object_t*)priv;
-    uint32_t pid = amxd_object_get_value(uint32_t, object, "PID", NULL);
-    while(read(fd, buffer, 1023) > 0) {
-        printf("[%d] - %s", pid, buffer);
-    }
- }
-
 amxd_status_t _start(amxd_object_t* object,
                      UNUSED amxd_function_t* func,
                      UNUSED amxc_var_t* args,
                      UNUSED amxc_var_t* ret) {
     int retval = 0;
-    amxp_proc_ctrl_t* proc_ctrl = object->priv;
+
+    // TODO: fetch the attached amxp_proc_ctrl_t pointer
+
     char* status = amxd_object_get_value(cstring_t, object, "Status", NULL);
-    amxd_param_t* cmd = amxd_object_get_param_def(object, "Command");
     amxc_var_t settings;
     amxc_var_init(&settings);
 
-    if (proc_ctrl == NULL) {
-        int fd = -1;
-        amxo_parser_t* parser = launcher_get_parser();
-        retval = amxp_proc_ctrl_new(&proc_ctrl, launcher_build_cmd);
-        when_failed(retval, exit);
-        fd = amxp_subproc_open_fd(proc_ctrl->proc, STDOUT_FILENO);
-        amxo_connection_add(parser, fd, launcher_read_stdout, NULL, AMXO_CUSTOM, object);
-        object->priv = proc_ctrl;
-    }
+    // TODO: check if a amxp_proc_ctrl_t was already attached, if not allocate one
+    //       and attach it to the object
 
     if((status == NULL) || (strcmp(status, "Running") != 0)) {
+        amxd_param_t* cmd = amxd_object_get_param_def(object, "Command");
         amxc_var_convert(&settings, &cmd->value, AMXC_VAR_ID_LIST);
-        retval = amxp_proc_ctrl_start(proc_ctrl, 0, &settings);
+
+        // TODO: launch the command (child process)
+
         if(retval == 0) {
             retval = launcher_update_status(object, "Running");
         } else {
@@ -114,26 +93,24 @@ amxd_status_t _start(amxd_object_t* object,
         }
     }
 
-exit:
     free(status);
 
-    return (retval == 0)?amxd_status_ok:amxd_status_unknown_error;
+    return (retval == 0)? amxd_status_ok:amxd_status_unknown_error;
 }
 
 amxd_status_t _stop(amxd_object_t* object,
-                     UNUSED amxd_function_t* func,
-                     UNUSED amxc_var_t* args,
-                     UNUSED amxc_var_t* ret) {
+                    UNUSED amxd_function_t* func,
+                    UNUSED amxc_var_t* args,
+                    UNUSED amxc_var_t* ret) {
     int retval = 0;
-    amxp_proc_ctrl_t* proc_ctrl = object->priv;
+    // TODO: fetch the attached amxp_proc_ctrl_t pointer
     char* status = amxd_object_get_value(cstring_t, object, "Status", NULL);
 
-    when_null(proc_ctrl, exit);
+    // TODO: check if amxp_proc_Ctrl_t pointer was attached, if not leave
 
     if((status != NULL) || (strcmp(status, "Running") == 0)) {
-        retval = amxp_proc_ctrl_stop(proc_ctrl);
+        // TODO: stop the child process
     }
 
-exit:
-    return (retval == 0)?amxd_status_ok:amxd_status_unknown_error;
+    return (retval == 0)? amxd_status_ok:amxd_status_unknown_error;
 }

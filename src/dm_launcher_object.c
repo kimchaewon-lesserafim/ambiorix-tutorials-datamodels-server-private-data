@@ -83,7 +83,7 @@ int launcher_update_status(amxd_object_t* object, const char* status) {
         amxd_trans_set_value(uint32_t, &transaction, "PID", 0);
     }
 
-    if (strcmp(status, "Stopped") == 0 && proc_ctrl != NULL) {
+    if((strcmp(status, "Stopped") == 0) && (proc_ctrl != NULL)) {
         amxd_trans_set_value(int32_t, &transaction,
                              "ExitCode", amxp_subproc_get_exitstatus(proc_ctrl->proc));
     }

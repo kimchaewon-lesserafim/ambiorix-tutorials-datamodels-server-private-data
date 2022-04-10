@@ -69,8 +69,8 @@ typedef struct _launcher_app {
 static launcher_app_t launcher;
 
 static void launcher_proc_stopped(UNUSED const char* const event_name,
-                                    const amxc_var_t* const event_data,
-                                    UNUSED void* const priv) {
+                                  const amxc_var_t* const event_data,
+                                  UNUSED void* const priv) {
     uint32_t pid = amxc_var_dyncast(uint32_t, event_data);
     amxd_dm_t* dm = launcher_get_dm();
     amxd_object_t* object = NULL;
@@ -100,8 +100,8 @@ amxo_parser_t* launcher_get_parser(void) {
 }
 
 int _launcher_main(int reason,
-                    amxd_dm_t* dm,
-                    amxo_parser_t* parser) {
+                   amxd_dm_t* dm,
+                   amxo_parser_t* parser) {
 
     switch(reason) {
     case 0:     // START

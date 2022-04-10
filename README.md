@@ -169,6 +169,9 @@ To add the callback function in the odl a `destroy` action must be added:
 
 Switch to [lab 2](#Lab-2-add-destroy-action) to add the destroy action.
 
+You can take a look at the example [ssh-server](https://gitlab.com/prpl-foundation/components/ambiorix/examples/datamodel/ssh-server) for a more real life implementation using the child process control API and private object data.
+
+
 ## Practical Labs
 
 By now you should known the drill. All practical labs are done in the `Ambiorix Debug & Development` container and in terminals opened in that container. If you didn't already clone the repository of this tutorial, it is now time to do so.
@@ -334,3 +337,5 @@ https://man7.org/linux/man-pages/man7/signal.7.html
 https://gitlab.com/prpl-foundation/components/ambiorix/applications/amxrt
 - Ambiorix signal/slot<br>
 https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxp/-/blob/main/doc/signal_slot.md
+- Example: ssh-server<br>
+https://gitlab.com/prpl-foundation/components/ambiorix/examples/datamodel/ssh-server

@@ -72,8 +72,8 @@ int launcher_update_status(amxd_object_t* object, const char* status);
 
 
 void _launcher_start(UNUSED const char* const event_name,
-                UNUSED const amxc_var_t* const event_data,
-                UNUSED void* const priv);
+                     UNUSED const amxc_var_t* const event_data,
+                     UNUSED void* const priv);
 
 amxd_status_t _start(amxd_object_t* object,
                      amxd_function_t* func,
@@ -81,16 +81,16 @@ amxd_status_t _start(amxd_object_t* object,
                      amxc_var_t* ret);
 
 amxd_status_t _stop(amxd_object_t* object,
-                     UNUSED amxd_function_t* func,
-                     UNUSED amxc_var_t* args,
-                     UNUSED amxc_var_t* ret);
-                     
+                    UNUSED amxd_function_t* func,
+                    UNUSED amxc_var_t* args,
+                    UNUSED amxc_var_t* ret);
+
 amxd_status_t _cleanup_proc_ctrl(amxd_object_t* object,
-                              UNUSED amxd_param_t* param,
-                              amxd_action_t reason,
-                              UNUSED const amxc_var_t* const args,
-                              amxc_var_t* const retval,
-                              UNUSED void* priv);
+                                 UNUSED amxd_param_t* param,
+                                 amxd_action_t reason,
+                                 UNUSED const amxc_var_t* const args,
+                                 amxc_var_t* const retval,
+                                 UNUSED void* priv);
 #ifdef __cplusplus
 }
 #endif

@@ -64,11 +64,11 @@
 #include "dm_launcher.h"
 
 amxd_status_t _cleanup_proc_ctrl(amxd_object_t* object,
-                              UNUSED amxd_param_t* param,
-                              amxd_action_t reason,
-                              UNUSED const amxc_var_t* const args,
-                              amxc_var_t* const retval,
-                              UNUSED void* priv) {
+                                 UNUSED amxd_param_t* param,
+                                 amxd_action_t reason,
+                                 UNUSED const amxc_var_t* const args,
+                                 amxc_var_t* const retval,
+                                 UNUSED void* priv) {
     amxd_status_t status = amxd_status_ok;
     amxp_proc_ctrl_t* proc_ctrl = NULL;
 
@@ -77,14 +77,13 @@ amxd_status_t _cleanup_proc_ctrl(amxd_object_t* object,
         goto leave;
     }
 
+    // fetch the amxp_proc_ctrl_t pointer
     proc_ctrl = (amxp_proc_ctrl_t*) object->priv;
 
-    if (proc_ctrl != NULL) {
-        amxo_connection_remove(launcher_get_parser(), amxp_subproc_open_fd(proc_ctrl->proc, STDOUT_FILENO));
-        object->priv = NULL;
-        amxp_proc_ctrl_delete(&proc_ctrl);
+    if(proc_ctrl != NULL) {
+        // TODO: free the allocated structure
     }
-    
+
     amxc_var_clean(retval);
 
 leave:

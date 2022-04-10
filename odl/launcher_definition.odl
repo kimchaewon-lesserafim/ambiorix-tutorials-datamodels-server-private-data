@@ -2,7 +2,7 @@
     %persistent object Launcher {
 
         %persistent object Application[] {
-            on action destroy call cleanup_proc_ctrl;
+            // TODO: add destroy action
 
             %persistent ssv_string Command;
             string Status = "Idle" {
@@ -17,9 +17,3 @@
         }
     }
 }
-
-/*
-%populate {
-    on event "app:start" call launcher_start;
-}
-*/
