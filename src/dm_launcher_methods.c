@@ -112,5 +112,6 @@ amxd_status_t _stop(amxd_object_t* object,
         // TODO: stop the child process
     }
 
+    free(status);
     return (retval == 0)? amxd_status_ok:amxd_status_unknown_error;
 }

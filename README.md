@@ -10,7 +10,7 @@ Client applications can interact with such a data model to change the configurat
 
 Often these services keep internal data structures, that are not exposed in the public data model. These private data structures can be system specific, like network interface data structures, process data structures etc.
 
-The service or application can `attach` these data sturctures to the data model objects or even to data model parameters, for easy and quick access. 
+The service or application can `attach` these data structures to the data model objects or even to data model parameters, for easy and quick access. 
 
 ## Goal
 
@@ -53,7 +53,7 @@ The parent process needs to track the state of it's started child-processes, and
 }
 ```
 
-The `amxp process control` implementation will translate this system signal to the Ambiorix signal `proc:stopped`, which is passed to the even loop and can be handled by connecting a `slot` callback function to it. More information about Ambiorix signal/slot mechanism can be found in the document [signal/slot](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxp/-/.
+The `amxp process control` implementation will translate this system signal to the Ambiorix signal `proc:stopped`, which is passed to the even loop and can be handled by connecting a `slot` callback function to it. More information about Ambiorix signal/slot mechanism can be found in the document [signal/slot](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxp/-/blob/main/doc/signal_slot.md).
 blob/master/doc/signal_slot.md).
 
 All you need to do is add the Ambiorix signal `proc:stopped` to the global Ambiorix signal manager and connect a `slot` callback function to it. This is done in the function `launcher_init` which can be found in `launcher_main.c`.
@@ -97,7 +97,7 @@ Now that we know how to create, start, stop and monitor a child process, it is t
 ```
 
 The above definition can be found in the file `launcher_definition.odl`. The `Launcher` object contains a multi-instance object `Application` where a space separated string is defined that will contain the command that must be executed. This command can be anything and will have the same format as you use in the shell.
-tutorials
+
 Example:
 
 ```bash
@@ -151,7 +151,7 @@ root@3263f0f79744:/# ubus call Launcher.Application.1 _get
 }
 ```
 
-Now it is time to put all things toghether, jump to [lab 1](#lab-1-implement-start-and-stop-data-model-rpc-methods). 
+Now it is time to put all things together, jump to [lab 1](#lab-1-implement-start-and-stop-data-model-rpc-methods). 
 
 ### Freeing the memory
 
@@ -180,7 +180,7 @@ To build this tutorial, use `make` in the root directory of the git repository, 
 
 #### Lab 1 - Implement start and stop data model RPC methods
 
-Calling the RPC method `Launcher.Application.1.start()` should launch the command. To launch the command a `amxp_proc_ctrl_t` structure must be allocated. This allocated structure can the be attached to the instance object. Each object in the data model has a member called `priv`, which is a void pointer and can contain any arbitrarry pointer. The Ambiorix libraries will only pass the private data to callback functions, but will not use that pointer for other purposes.
+Calling the RPC method `Launcher.Application.1.start()` should launch the command. To launch the command a `amxp_proc_ctrl_t` structure must be allocated. This allocated structure can the be attached to the instance object. Each object in the data model has a member called `priv`, which is a void pointer and can contain any arbitrary pointer. The Ambiorix libraries will only pass the private data to callback functions, but will not use that pointer for other purposes.
 
 Calling the RPC method `Launcher.Application.1.stop()` should stop the started child process.
 
